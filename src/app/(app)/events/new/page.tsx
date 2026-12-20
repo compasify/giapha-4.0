@@ -8,6 +8,7 @@ import { EventForm } from '@/components/events/event-form';
 function EventNewContent() {
   const searchParams = useSearchParams();
   const lineageId = parseInt(searchParams.get('lineage_id') ?? '0', 10);
+  const defaultDate = searchParams.get('date') ?? undefined;
 
   if (!lineageId) {
     return (
@@ -20,7 +21,7 @@ function EventNewContent() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">Tạo sự kiện mới</h1>
-      <EventForm lineageId={lineageId} />
+      <EventForm lineageId={lineageId} defaultDate={defaultDate} />
     </div>
   );
 }

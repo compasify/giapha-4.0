@@ -36,10 +36,18 @@ export function UpcomingEventsWidget() {
             {events.map((ev) => {
               const typeInfo = EVENT_TYPE_MAP[ev.event_type as EventType];
               return (
-                <div key={ev.id} className="flex items-center gap-2 text-sm">
-                  <span role="img" aria-hidden="true">{typeInfo?.icon ?? '📎'}</span>
-                  <span className="truncate flex-1">{ev.title || typeInfo?.label || ev.event_type}</span>
-                </div>
+                <Link
+                  key={ev.id}
+                  href={`/events/${ev.id}`}
+                  className="flex items-center gap-2 text-sm hover:text-primary transition-colors"
+                >
+                  <span role="img" aria-hidden="true">
+                    {typeInfo?.icon ?? '📎'}
+                  </span>
+                  <span className="truncate flex-1">
+                    {ev.title || typeInfo?.label || ev.event_type}
+                  </span>
+                </Link>
               );
             })}
             <Link href="/events" className="text-xs text-primary hover:underline mt-1 inline-block">

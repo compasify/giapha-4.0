@@ -18,7 +18,7 @@ import { ChildOrderSection } from '@/components/tree/child-order-section';
 import { DateInputSection } from '@/components/tree/date-input-section';
 import { PersonSearchSelect } from '@/components/tree/person-search-select';
 import { canLinkAsSpouse } from '@/lib/utils/validate-spouse-link';
-import { lunarToSolar } from '@/lib/api/lunar-converter';
+import { lunarToSolar, solarToLunar } from '@/lib/lunar/lunar-converter';
 import type { LinkExistingSpousePayload } from '@/app/(app)/lineage/[id]/tree-view-helpers';
 import { ParentsSection } from '@/components/tree/parents-section';
 import type { SetParentPayload, RemoveParentPayload } from '@/components/tree/parents-section';
@@ -266,29 +266,56 @@ export function EditSidebar({
     if (field === 'is_alive') setIsAlive(val as boolean);
   }
 
-  async function convertLunarIfNeeded(vals: EditSidebarFormValues): Promise<EditSidebarFormValues> {
+  function convertLunarIfNeeded(vals: EditSidebarFormValues): EditSidebarFormValues {
     const result = { ...vals };
     if (result.birth_calendar_type === 'lunar' && result.birth_lunar_year && result.birth_lunar_month && result.birth_lunar_day) {
-      const solar = await lunarToSolar(
-        parseInt(result.birth_lunar_year, 10),
-        parseInt(result.birth_lunar_month, 10),
-        parseInt(result.birth_lunar_day, 10),
-        result.birth_lunar_leap_month,
-      );
-      result.birth_year = String(solar.solar_year);
-      result.birth_month = String(solar.solar_month);
-      result.birth_day = String(solar.solar_day);
+      const lYear = parseInt(result.birth_lunar_year, 10);
+      const lMonth = parseInt(result.birth_lunar_month, 10);
+      const lDay = parseInt(result.birth_lunar_day, 10);
+      const solar =
+        lunarToSolar(lDay, lMonth, lYear, result.birth_lunar_leap_month) ??
+        (result.birth_lunar_leap_month ? lunarToSolar(lDay, lMonth, lYear, false) : null);
+      if (solar) {
+        result.birth_year = String(solar.year);
+        result.birth_month = String(solar.month);
+        result.birth_day = String(solar.day);
+      }
+    } else if (result.birth_calendar_type === 'solar' && result.birth_year && result.birth_month && result.birth_day) {
+      const sYear = parseInt(result.birth_year, 10);
+      const sMonth = parseInt(result.birth_month, 10);
+      const sDay = parseInt(result.birth_day, 10);
+      if (sYear > 0 && sMonth >= 1 && sMonth <= 12 && sDay >= 1 && sDay <= 31) {
+        const lunar = solarToLunar(sDay, sMonth, sYear);
+        result.birth_lunar_year = String(lunar.year);
+        result.birth_lunar_month = String(lunar.month);
+        result.birth_lunar_day = String(lunar.day);
+        result.birth_lunar_leap_month = lunar.isLeap;
+      }
     }
+
     if (result.death_calendar_type === 'lunar' && result.death_lunar_year && result.death_lunar_month && result.death_lunar_day) {
-      const solar = await lunarToSolar(
-        parseInt(result.death_lunar_year, 10),
-        parseInt(result.death_lunar_month, 10),
-        parseInt(result.death_lunar_day, 10),
-        result.death_lunar_leap_month,
-      );
-      result.death_year = String(solar.solar_year);
-      result.death_month = String(solar.solar_month);
-      result.death_day = String(solar.solar_day);
+      const lYear = parseInt(result.death_lunar_year, 10);
+      const lMonth = parseInt(result.death_lunar_month, 10);
+      const lDay = parseInt(result.death_lunar_day, 10);
+      const solar =
+        lunarToSolar(lDay, lMonth, lYear, result.death_lunar_leap_month) ??
+        (result.death_lunar_leap_month ? lunarToSolar(lDay, lMonth, lYear, false) : null);
+      if (solar) {
+        result.death_year = String(solar.year);
+        result.death_month = String(solar.month);
+        result.death_day = String(solar.day);
+      }
+    } else if (result.death_calendar_type === 'solar' && result.death_year && result.death_month && result.death_day) {
+      const sYear = parseInt(result.death_year, 10);
+      const sMonth = parseInt(result.death_month, 10);
+      const sDay = parseInt(result.death_day, 10);
+      if (sYear > 0 && sMonth >= 1 && sMonth <= 12 && sDay >= 1 && sDay <= 31) {
+        const lunar = solarToLunar(sDay, sMonth, sYear);
+        result.death_lunar_year = String(lunar.year);
+        result.death_lunar_month = String(lunar.month);
+        result.death_lunar_day = String(lunar.day);
+        result.death_lunar_leap_month = lunar.isLeap;
+      }
     }
     return result;
   }
@@ -306,7 +333,7 @@ export function EditSidebar({
           spouseRelationType: spouseRelType,
         });
       } else {
-        const converted = await convertLunarIfNeeded({ ...values, is_alive: isAlive });
+        const converted = convertLunarIfNeeded({ ...values, is_alive: isAlive });
         const payload: EditSidebarFormValues = converted;
         if (mode === 'edit') {
           await onSave(person.id, payload);
@@ -525,6 +552,7 @@ export function EditSidebar({
               title="Đổi ảnh đại diện"
             >
               {values.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img src={values.avatar} alt="Avatar" className="size-full object-cover" />
               ) : (
                 <div className="size-full flex items-center justify-center bg-muted text-muted-foreground text-lg font-semibold">
@@ -673,7 +701,7 @@ export function EditSidebar({
           )}
 
           {mode === 'edit' && childrenOfPerson && onReorderChildren && childrenOfPerson.length >= 2 && (
-            <ChildOrderSection children={childrenOfPerson} onReorder={onReorderChildren} />
+            <ChildOrderSection items={childrenOfPerson} onReorder={onReorderChildren} />
           )}
 
           {error && (

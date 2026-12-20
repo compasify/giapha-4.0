@@ -1,67 +1,114 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { solarToLunar, lunarToSolar } from '@/lib/lunar/lunar-converter';
 import type { LunarDateResult } from '@/types/event';
 
-const PROXY = '/api/proxy';
-
-async function fetchLunarDate(solarDate: string): Promise<LunarDateResult> {
-  const res = await fetch(`${PROXY}/utilities/solar_to_lunar`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ date: solarDate }),
-  });
-  if (!res.ok) throw new Error(`Lỗi ${res.status}`);
-  const json = await res.json();
-  return json.data;
+export interface FullLunarDateInfo extends LunarDateResult {
+  can_chi_year: string;
+  can_chi_month: string;
+  can_chi_day: string;
+  jd: number;
 }
 
-function getDaysInMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
+export type LunarDateMap = Map<string, FullLunarDateInfo>;
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
 }
 
 function formatDate(year: number, month: number, day: number): string {
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
-export type LunarDateMap = Map<string, LunarDateResult>;
-
-async function fetchMonthLunarDates(year: number, month: number): Promise<LunarDateMap> {
-  const days = getDaysInMonth(year, month);
-  const results = new Map<string, LunarDateResult>();
-
-  const batchSize = 10;
-  for (let start = 1; start <= days; start += batchSize) {
-    const end = Math.min(start + batchSize - 1, days);
-    const promises: Promise<void>[] = [];
-
-    for (let day = start; day <= end; day++) {
-      const dateStr = formatDate(year, month, day);
-      promises.push(
-        fetchLunarDate(dateStr)
-          .then((lunar) => { results.set(dateStr, lunar); })
-          .catch(() => { /* skip failed conversions */ })
-      );
-    }
-    await Promise.all(promises);
-  }
-
-  return results;
+export function convertSolarToLunarLocal(year: number, month: number, day: number): FullLunarDateInfo | null {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1800 || year > 2200) return null;
+  const lunar = solarToLunar(day, month, year);
+  return {
+    solar_date: formatDate(year, month, day),
+    lunar_year: lunar.year,
+    lunar_month: lunar.month,
+    lunar_day: lunar.day,
+    is_leap_month: lunar.isLeap,
+    can_chi_year: lunar.canChiYear,
+    can_chi_month: lunar.canChiMonth,
+    can_chi_day: lunar.canChiDay,
+    jd: lunar.jd,
+  };
 }
 
+export function convertLunarToSolarLocal(
+  year: number,
+  month: number,
+  day: number,
+  isLeap = false,
+): { solar_year: number; solar_month: number; solar_day: number; solar_date: string } | null {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  if (month < 1 || month > 12 || day < 1 || day > 30 || year < 1800 || year > 2200) return null;
+  const solar = lunarToSolar(day, month, year, isLeap);
+  if (!solar) return null;
+  return {
+    solar_year: solar.year,
+    solar_month: solar.month,
+    solar_day: solar.day,
+    solar_date: formatDate(solar.year, solar.month, solar.day),
+  };
+}
+
+/**
+ * Pure-TS offline lunar calendar map for a solar month grid (including adjacent prev/next padding days).
+ * Zero network calls.
+ */
 export function useLunarCalendar(year: number, month: number) {
-  return useQuery<LunarDateMap>({
-    queryKey: ['lunar-dates', year, month],
-    queryFn: () => fetchMonthLunarDates(year, month),
-    staleTime: Infinity,
-    gcTime: 1000 * 60 * 60 * 24,
-    enabled: year > 0 && month > 0,
-  });
+  const data = useMemo<LunarDateMap>(() => {
+    const map = new Map<string, FullLunarDateInfo>();
+    if (year <= 0 || month < 1 || month > 12) return map;
+
+    const firstDay = new Date(year, month - 1, 1);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const daysInPrevMonth = new Date(year, month - 1, 0).getDate();
+
+    let startDow = firstDay.getDay();
+    startDow = startDow === 0 ? 6 : startDow - 1;
+
+    const prevMonth = month === 1 ? 12 : month - 1;
+    const prevYear = month === 1 ? year - 1 : year;
+    for (let i = startDow - 1; i >= 0; i--) {
+      const d = daysInPrevMonth - i;
+      const info = convertSolarToLunarLocal(prevYear, prevMonth, d);
+      if (info) map.set(info.solar_date, info);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const info = convertSolarToLunarLocal(year, month, d);
+      if (info) map.set(info.solar_date, info);
+    }
+
+    const totalSoFar = startDow + daysInMonth;
+    const remaining = 42 - totalSoFar;
+    const nextMonth = month === 12 ? 1 : month + 1;
+    const nextYear = month === 12 ? year + 1 : year;
+    for (let d = 1; d <= remaining; d++) {
+      const info = convertSolarToLunarLocal(nextYear, nextMonth, d);
+      if (info) map.set(info.solar_date, info);
+    }
+
+    return map;
+  }, [year, month]);
+
+  return { data, isLoading: false as const };
 }
 
+/**
+ * Pure-TS offline conversion for a single YYYY-MM-DD solar date string.
+ * Zero network calls.
+ */
 export function useLunarDate(solarDate: string | null) {
-  return useQuery<LunarDateResult>({
-    queryKey: ['lunar-date', solarDate],
-    queryFn: () => fetchLunarDate(solarDate!),
-    staleTime: Infinity,
-    enabled: !!solarDate,
-  });
+  const data = useMemo<FullLunarDateInfo | null>(() => {
+    if (!solarDate) return null;
+    const match = solarDate.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!match) return null;
+    return convertSolarToLunarLocal(Number(match[1]), Number(match[2]), Number(match[3]));
+  }, [solarDate]);
+
+  return { data, isLoading: false as const };
 }

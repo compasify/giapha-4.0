@@ -1,0 +1,672 @@
+/* ── Multi-mode Tree Cards, Heritage Backdrops & Customizable Card/Link Styles ─ */
+
+/* Parent .card from family-chart has no solid fill when using custom inner HTML */
+.f3 div.card:has(> .f3-vn-card) {
+  background: transparent;
+  border-radius: 6px;
+}
+
+/* Deceased: keep opaque so card never reveals link lines underneath */
+.f3-vn-card.f3-card-deceased {
+  opacity: 1 !important;
+  filter: saturate(0.75);
+}
+.f3-vn-card.f3-card-male.f3-card-deceased {
+  background-color: #f4f1ea;
+  background-image: linear-gradient(135deg, #faf8f3 0%, #eee9de 100%);
+  border-color: #cfc6b6;
+  border-left-color: #7c7468;
+}
+.f3-vn-card.f3-card-female.f3-card-deceased {
+  background-color: #f5f1ec;
+  background-image: linear-gradient(135deg, #faf7f4 0%, #efe8e1 100%);
+  border-color: #d3c6bc;
+  border-left-color: #8a776d;
+}
+
+/* ── Display modes: size + layout ─────────────────────────────────────────── */
+.f3-vn-card.f3-mode-standard {
+  min-width: 168px;
+  min-height: 52px;
+  width: 168px;
+  height: 52px;
+}
+
+.f3-vn-card.f3-mode-compact {
+  width: 36px;
+  min-width: 36px;
+  height: 108px;
+  min-height: 108px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 4px 2px 6px;
+  gap: 2px;
+  border-radius: 4px;
+}
+
+/* Couple unit = ONE card containing primary + spouses */
+.f3-vn-card.f3-mode-couple.f3-couple-unit {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 8px 6px;
+  box-sizing: border-box;
+  gap: 0;
+  border-radius: 16px;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e7e5e4 !important;
+  box-shadow: 0 2px 8px -4px rgba(28, 25, 23, 0.18);
+  overflow: visible;
+}
+.f3-vn-card.f3-mode-couple.f3-card-main {
+  border-color: #008060 !important;
+  box-shadow: 0 0 0 2px rgba(0, 128, 96, 0.22), 0 4px 12px -6px rgba(0, 80, 60, 0.25);
+}
+.f3-couple-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+}
+.f3-couple-person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 112px;
+  min-width: 112px;
+  padding: 2px 4px 1px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.f3-couple-avatar {
+  width: 40px !important;
+  height: 40px !important;
+  border-width: 2px !important;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+.f3-couple-avatar-m {
+  background: #e8f2f4 !important;
+  border-color: #6b9ea8 !important;
+}
+.f3-couple-avatar-f {
+  background: #f8eae7 !important;
+  border-color: #cf8f8e !important;
+}
+.f3-couple-avatar .f3-vn-avatar-img {
+  object-fit: cover;
+  object-position: center top;
+}
+.f3-couple-person:hover {
+  background: #f5f5f4;
+}
+.f3-couple-person.f3-couple-primary {
+  background: transparent;
+}
+.f3-couple-person.f3-couple-deceased {
+  filter: grayscale(0.35);
+}
+.f3-couple-sep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  min-width: 22px;
+  flex-shrink: 0;
+  align-self: center;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+.f3-couple-ring {
+  font-size: 13px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
+}
+.f3-couple-plus {
+  font-size: 14px;
+  font-weight: 700;
+  color: #78716c;
+}
+.f3-couple-extra {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  z-index: 2;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.f3-mode-couple .f3-couple-name {
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0 1px;
+  box-sizing: border-box;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1c1917;
+  text-align: center;
+  line-height: 1.25;
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.f3-mode-couple .f3-vn-year-tiny {
+  margin-top: 0;
+  line-height: 1;
+}
+.f3-mode-couple .f3-vn-actions {
+  top: -2px;
+  right: -2px;
+}
+
+/* Compact: vertical name + thin gender bar */
+.f3-vn-compact-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 4px 0 0 4px;
+}
+.f3-card-male .f3-vn-compact-bar { background: #1f5e6b; }
+.f3-card-female .f3-vn-compact-bar { background: #9b4a4e; }
+.f3-vn-name-vertical {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+.f3-vn-name-vtext {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #1e293b;
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f3-vn-year-tiny {
+  font-size: 9px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Avatar size overrides */
+.f3-vn-avatar-md {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 11px !important;
+}
+
+/* Heritage — parchment / phả đồ card */
+.f3-vn-card.f3-mode-heritage {
+  width: 156px;
+  min-width: 156px;
+  height: 92px;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 4px;
+  border: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+.f3-vn-heritage-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  text-align: center;
+  background: linear-gradient(165deg, #faf6ee 0%, #f3e9d4 48%, #efe2c6 100%);
+  border: 1px solid #c4a574;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 245, 0.85),
+    0 6px 18px -10px rgba(68, 48, 20, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+.f3-vn-heritage-frame::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(166, 124, 58, 0.35);
+  border-radius: 1px;
+  pointer-events: none;
+}
+.f3-card-main .f3-vn-heritage-frame {
+  border-color: #008060;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 245, 0.85),
+    0 0 0 2px rgba(0, 128, 96, 0.28),
+    0 8px 22px -10px rgba(0, 80, 60, 0.35);
+}
+.f3-card-male.f3-mode-heritage .f3-vn-heritage-frame {
+  background: linear-gradient(165deg, #f7fafc 0%, #e8f0f7 50%, #dce8f4 100%);
+  border-color: #7aa3c4;
+}
+.f3-card-female.f3-mode-heritage .f3-vn-heritage-frame {
+  background: linear-gradient(165deg, #fdf8f9 0%, #f7e8ee 50%, #f0d8e4 100%);
+  border-color: #c48aa8;
+}
+.f3-vn-heritage-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.f3-vn-heritage-name {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  color: #2c1810 !important;
+  line-height: 1.25 !important;
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.f3-vn-heritage-life-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  font-size: 10px !important;
+  color: #6b5344 !important;
+  position: relative;
+  z-index: 1;
+}
+.f3-vn-heritage-life {
+  font-size: 11px;
+  color: #8b6914;
+  line-height: 1;
+}
+.f3-vn-heritage-alive {
+  color: #008060;
+  font-size: 8px;
+}
+.f3-vn-heritage-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d4a84b, #a67c3a 70%, #7a5a28);
+  color: #fffaf0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
+  line-height: 1;
+  flex-shrink: 0;
+}
+.f3-vn-heritage-seal span {
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.f3-vn-heritage-seal strong {
+  font-size: 12px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+}
+
+/* Mode canvas backgrounds (when modern/no backdrop) */
+.f3[data-tree-mode="heritage"] {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 128, 96, 0.05), transparent 55%),
+    linear-gradient(180deg, #f7f6f3 0%, #f0ebe3 100%);
+}
+.f3[data-tree-mode="standard"],
+.f3[data-tree-mode="compact"] {
+  background: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+}
+.f3[data-tree-mode="couple"] {
+  background: #fafaf9;
+}
+
+/* Transparent canvas override when authentic Vietnamese Phả Đồ backdrop is active */
+.gia-pha-canvas-stage:not([data-heritage-backdrop="modern"]) .f3 {
+  background: transparent !important;
+}
+
+/* ── Live Customizable Tree Card & Connector Styles ──────────────────────── */
+.gia-pha-canvas-stage .f3 path.link {
+  stroke: var(--tree-link-stroke, #9c7236) !important;
+  stroke-width: var(--tree-link-width, 1.75px) !important;
+  stroke-dasharray: var(--tree-link-dash, none);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.gia-pha-canvas-stage[data-link-shape="curved"] .f3 path.link {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gia-pha-canvas-stage .f3 path.link.f3-path-to-main {
+  stroke-width: calc(var(--tree-link-width, 1.75px) + 0.9px) !important;
+}
+.gia-pha-canvas-stage[data-heritage-backdrop="son-son"] .f3 path.link.f3-path-to-main {
+  stroke: #fce7b2 !important;
+}
+.gia-pha-canvas-stage:not([data-heritage-backdrop="modern"]):not([data-heritage-backdrop="son-son"]) .f3 path.link.f3-path-to-main {
+  stroke: #008060 !important;
+}
+
+/* Dynamic border-radius override across standard, compact, couple & heritage cards */
+.gia-pha-canvas-stage .f3-vn-card.f3-mode-standard,
+.gia-pha-canvas-stage .f3-vn-card.f3-mode-compact,
+.gia-pha-canvas-stage .f3-vn-card.f3-mode-couple.f3-couple-unit,
+.gia-pha-canvas-stage .f3-vn-card.f3-mode-heritage .f3-vn-heritage-frame {
+  border-radius: var(--tree-card-radius, 10px) !important;
+}
+
+/* 1. Classic Square */
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-card.f3-mode-standard,
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-card.f3-mode-compact,
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-card.f3-mode-couple.f3-couple-unit {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1.5px solid #8c7a5f !important;
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(140, 122, 95, 0.28), 0 2px 6px -3px rgba(25, 35, 32, 0.16);
+}
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-card.f3-card-female {
+  border-color: #a6625c !important;
+}
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-card.f3-card-male {
+  border-color: #3d6b73 !important;
+}
+.gia-pha-canvas-stage[data-card-style="classic-square"] .f3-vn-name {
+  font-family: Georgia, serif;
+}
+
+/* 2. Parchment Gold */
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-card.f3-mode-standard,
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-card.f3-mode-compact,
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-card.f3-mode-couple.f3-couple-unit {
+  background-color: #fbf3df !important;
+  background-image: linear-gradient(165deg, #fffaf0 0%, #f7ead0 100%) !important;
+  border: 1.5px solid #b5893d !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 245, 0.9), 0 3px 10px -5px rgba(92, 54, 15, 0.28);
+}
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-card.f3-card-male {
+  border-left: 3px solid #8c5a1b !important;
+}
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-card.f3-card-female {
+  border-left: 3px solid #a64b42 !important;
+}
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-name,
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-name-vtext,
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-couple-name {
+  font-family: Georgia, serif;
+  color: #3a1f0e !important;
+}
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-lifespan,
+.gia-pha-canvas-stage[data-card-style="parchment-gold"] .f3-vn-year-tiny {
+  color: #785936 !important;
+}
+
+/* 3. Imperial Red (Sơn son · Thếp vàng) */
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-card.f3-mode-standard,
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-card.f3-mode-compact,
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-card.f3-mode-couple.f3-couple-unit {
+  background-color: #7c1815 !important;
+  background-image: linear-gradient(160deg, #8f1d19 0%, #66100e 100%) !important;
+  border: 1.5px solid #e2b75b !important;
+  box-shadow: inset 0 0 0 1px rgba(247, 224, 156, 0.25), 0 4px 12px -4px rgba(38, 6, 5, 0.55);
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-card.f3-card-deceased {
+  filter: none;
+  background-image: linear-gradient(160deg, #6b1512 0%, #4d0d0b 100%) !important;
+  border-color: #c89f4e !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-card.f3-card-main {
+  border-color: #fde68a !important;
+  box-shadow: 0 0 0 2.5px rgba(253, 230, 138, 0.45), 0 6px 16px -4px rgba(0, 0, 0, 0.5) !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-name,
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-name-vtext,
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-couple-name {
+  font-family: Georgia, serif;
+  color: #fff6dc !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-name-hit:hover {
+  color: #fde68a !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-lifespan,
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-year-tiny {
+  color: #e8cb8b !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-gen {
+  background: rgba(253, 230, 138, 0.18);
+  color: #fde68a;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-compact-bar {
+  background: #e2b75b !important;
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-couple-person:hover {
+  background: rgba(255, 246, 220, 0.08);
+}
+.gia-pha-canvas-stage[data-card-style="imperial-red"] .f3-vn-collapse-btn {
+  background: #66100e;
+  border-color: #e2b75b;
+  color: #fde68a;
+}
+
+/* 4. Generation Tier */
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card.f3-mode-standard,
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card.f3-mode-compact,
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card.f3-mode-couple.f3-couple-unit {
+  background-image: none !important;
+  border-width: 1.5px !important;
+  border-left-width: 3.5px !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="1"] {
+  background-color: #fce9e6 !important;
+  border-color: #b83b32 !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="2"] {
+  background-color: #fdf0df !important;
+  border-color: #c97324 !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="3"] {
+  background-color: #fcf7da !important;
+  border-color: #b8941f !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="4"] {
+  background-color: #e6f5ee !important;
+  border-color: #0b7a5c !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="5"] {
+  background-color: #e8f2f8 !important;
+  border-color: #266b8c !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="6"],
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="7"],
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-card[data-gen="8"] {
+  background-color: #f3ecf7 !important;
+  border-color: #7b4e91 !important;
+}
+.gia-pha-canvas-stage[data-card-style="generation-tier"] .f3-vn-name {
+  font-family: Georgia, serif;
+}
+
+/* Compact/couple slim action buttons */
+.f3-mode-compact .f3-vn-actions,
+.f3-mode-couple .f3-vn-actions {
+  top: 2px;
+  right: 2px;
+  bottom: auto;
+  gap: 1px;
+}
+.f3-mode-compact .f3-vn-action-btn,
+.f3-mode-couple .f3-vn-action-btn {
+  width: 18px;
+  height: 18px;
+}
+.f3-mode-compact .f3-vn-action-btn svg,
+.f3-mode-couple .f3-vn-action-btn svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Name hit target */
+.f3-vn-name-hit {
+  cursor: pointer;
+  border-radius: 2px;
+  text-underline-offset: 2px;
+}
+.f3-vn-name-hit:hover {
+  color: #b45309;
+  text-decoration: underline;
+}
+
+/* Branch collapse / expand (±) */
+.f3-vn-card:has(.f3-vn-collapse-btn),
+.f3 div.card:has(.f3-vn-collapse-btn) {
+  overflow: visible;
+}
+.f3-vn-collapse-btn {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  z-index: 5;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid #d6d3d1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #44403c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.15);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.f3-vn-collapse-btn:hover {
+  background: #f5f5f4;
+  border-color: #a8a29e;
+}
+.f3-vn-collapse-btn.is-collapsed {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.f3-vn-collapse-btn.is-collapsed:hover {
+  background: #d97706;
+}
+.f3-mode-compact .f3-vn-collapse-btn {
+  bottom: -8px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 11px;
+}
+
+/* Bubble fallback cards */
+.f3-vn-card.f3-mode-bubble {
+  width: 92px;
+  min-width: 92px;
+  height: 100px;
+  min-height: 100px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 6px 4px 10px;
+  gap: 3px;
+  border-radius: 999px 999px 18px 18px;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e7e5e4 !important;
+  box-shadow: 0 4px 14px -6px rgba(28, 25, 23, 0.22);
+  overflow: visible;
+}
+.f3-bubble-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #e7e1d6;
+  flex-shrink: 0;
+  background: #faf8f4;
+}
+.f3-bubble-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.f3-bubble-name {
+  width: 100%;
+  max-width: 88px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  color: #1c1917;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: break-word;
+}
+.os-bubble-name {
+  user-select: none;
+}

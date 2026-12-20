@@ -11,7 +11,8 @@ interface ChildItem {
 }
 
 interface ChildOrderSectionProps {
-  children: ChildItem[];
+  children?: ChildItem[];
+  items?: ChildItem[];
   onReorder: (orderedChildIds: string[]) => Promise<void>;
 }
 
@@ -20,11 +21,11 @@ function getOrdinalLabel(index: number): string {
   return `Con thứ ${index + 1}`;
 }
 
-export function ChildOrderSection({ children, onReorder }: ChildOrderSectionProps) {
-  const sorted = useMemo(
-    () => [...children].sort((a, b) => a.birthOrder - b.birthOrder),
-    [children],
-  );
+export function ChildOrderSection({ children, items: itemsProp, onReorder }: ChildOrderSectionProps) {
+  const sorted = useMemo(() => {
+    const sourceList = itemsProp ?? children ?? [];
+    return [...sourceList].sort((a, b) => a.birthOrder - b.birthOrder);
+  }, [itemsProp, children]);
   const [items, setItems] = useState<ChildItem[]>(sorted);
   const [saving, setSaving] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);

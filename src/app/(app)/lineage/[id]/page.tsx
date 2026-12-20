@@ -1,4 +1,4 @@
-import { PrivacyGate } from './privacy-gate';
+import { PrivacyGate } from '@/components/tree/privacy-gate';
 
 export default async function LineageDetailPage({
   params,

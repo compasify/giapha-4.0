@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { usePerson, useDeletePerson } from '@/hooks/use-persons';
 import { PersonProfile } from '@/components/person/person-profile';
+import { PersonAudioMemoriesSection } from '@/components/person/person-audio-memories-section';
+import { PersonMediaGallerySection } from '@/components/person/person-media-gallery-section';
+import { PersonCommentsSection } from '@/components/person/person-comments-section';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -52,25 +55,32 @@ export default function PersonDetailPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/person">← Danh sách</Link>
-        </Button>
+    <div className="mx-auto max-w-3xl space-y-8 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/person">← Danh sách</Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={`/lineage/${person.lineage_id}`}>Xem cây gia phả</Link>
+          </Button>
+        </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link href={`/person/${id}/edit`}>Chỉnh sửa</Link>
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm">Xóa</Button>
+              <Button variant="destructive" size="sm">
+                Xóa
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Bạn có chắc muốn xóa <strong>{person.full_name}</strong>?
-                  Hành động này không thể hoàn tác.
+                  Bạn có chắc muốn xóa <strong>{person.full_name}</strong>? Hành động này không thể
+                  hoàn tác.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -88,6 +98,16 @@ export default function PersonDetailPage() {
       </div>
 
       <PersonProfile person={person} />
+
+      <PersonAudioMemoriesSection
+        personId={person.id}
+        personName={person.full_name}
+        isAlive={person.is_alive}
+      />
+
+      <PersonMediaGallerySection personId={person.id} personName={person.full_name} />
+
+      <PersonCommentsSection personId={person.id} variant="full" />
     </div>
   );
 }
