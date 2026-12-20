@@ -168,4 +168,61 @@ describe('personsLocalDal', () => {
             await expect(personsLocalDal.get(created.id)).rejects.toThrow()
         })
     })
+
+    describe('v2 fields: flexible_dates_attributes, avatar, birth_order, burial GPS & branch_id', () => {
+        it('persist flexible_dates_attributes, avatar, birth_order và burial GPS', async () => {
+            const person = await personsLocalDal.create(lineageId, {
+                ho: 'Nguyễn',
+                ten_dem: 'Đình',
+                ten: 'Chiểu',
+                gender: 'male',
+                is_alive: false,
+                birth_order: 2,
+                avatar: 'data:image/png;base64,AAAA',
+                burial_place: 'Nghĩa trang Ba Tri',
+                burial_latitude: 10.045,
+                burial_longitude: 106.591,
+                flexible_dates_attributes: [
+                    {
+                        date_type: 'birth',
+                        solar_year: 1822,
+                        solar_month: 7,
+                        solar_day: 1,
+                        calendar_type: 'solar',
+                    },
+                    {
+                        date_type: 'death',
+                        lunar_year: 1888,
+                        lunar_month: 5,
+                        lunar_day: 24,
+                        lunar_leap_month: false,
+                        calendar_type: 'lunar',
+                    },
+                ],
+            })
+
+            expect(person.birth_order).toBe(2)
+            expect(person.avatar).toBe('data:image/png;base64,AAAA')
+            expect(person.burial_place).toBe('Nghĩa trang Ba Tri')
+            expect(person.burial_latitude).toBeCloseTo(10.045)
+            expect(person.burial_longitude).toBeCloseTo(106.591)
+            expect(person.birth_date?.solar_year).toBe(1822)
+            expect(person.death_date?.lunar_month).toBe(5)
+            expect(person.death_date?.lunar_day).toBe(24)
+
+            // Update via flexible_dates_attributes & partial fields
+            const updated = await personsLocalDal.update(person.id, {
+                birth_order: 1,
+                burial_latitude: 10.05,
+                flexible_dates_attributes: [
+                    { date_type: 'death', _destroy: true },
+                ],
+            })
+
+            expect(updated.birth_order).toBe(1)
+            expect(updated.burial_latitude).toBeCloseTo(10.05)
+            expect(updated.death_date).toBeNull()
+            expect(updated.birth_date?.solar_year).toBe(1822)
+        })
+    })
 })

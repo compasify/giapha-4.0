@@ -17,6 +17,31 @@ export interface FlexibleDate {
   display_string: string;
 }
 
+export interface FlexibleDateInput {
+  id?: number | null;
+  date_type?: string;
+  solar_year?: number | null;
+  solar_month?: number | null;
+  solar_day?: number | null;
+  lunar_year?: number | null;
+  lunar_month?: number | null;
+  lunar_day?: number | null;
+  lunar_leap_month?: boolean;
+  date_precision?: number | string | null;
+  date_qualifier?: string | null;
+  range_year_start?: number | null;
+  range_year_end?: number | null;
+  date_note?: string | null;
+  calendar_type?: string | null;
+  display_string?: string | null;
+  _destroy?: boolean | string;
+  // Legacy / compact shorthand fields accepted in tests & forms
+  year?: number | null;
+  month?: number | null;
+  day?: number | null;
+  [key: string]: unknown;
+}
+
 export interface Person {
   id: number;
   lineage_id: number;

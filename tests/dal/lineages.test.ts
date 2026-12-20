@@ -107,4 +107,67 @@ describe('lineagesLocalDal', () => {
             await expect(lineagesLocalDal.delete(9999)).rejects.toThrow()
         })
     })
+
+    describe('origin_story, origin_location, privacy_level, settings & access_code', () => {
+        it('persist origin_story, origin_location, privacy_level và merge settings khi update', async () => {
+            const created = await lineagesLocalDal.create({
+                name: 'Họ Trần Nam Định',
+                origin_story: 'Khởi nguồn từ thế kỷ 17',
+                origin_location: 'Nam Định',
+                privacy_level: 0,
+                settings: {
+                    tree_appearance: { backdrop_id: 'imperial_gold' },
+                },
+            })
+
+            expect(created.origin_story).toBe('Khởi nguồn từ thế kỷ 17')
+            expect(created.origin_location).toBe('Nam Định')
+            expect(created.privacy_level).toBe(0)
+            expect(created.settings).toEqual({
+                tree_appearance: { backdrop_id: 'imperial_gold' },
+            })
+
+            // Partial settings update preserves existing tree_appearance
+            const updated = await lineagesLocalDal.update(created.id, {
+                origin_location: 'Hải Hậu, Nam Định',
+                settings: {
+                    ancestral_hall: {
+                        name: 'Nhà thờ họ Trần',
+                        latitude: 20.18,
+                        longitude: 106.29,
+                    },
+                },
+            })
+
+            expect(updated.origin_location).toBe('Hải Hậu, Nam Định')
+            expect(updated.settings.tree_appearance).toEqual({ backdrop_id: 'imperial_gold' })
+            expect(updated.settings.ancestral_hall).toEqual({
+                name: 'Nhà thờ họ Trần',
+                latitude: 20.18,
+                longitude: 106.29,
+            })
+        })
+
+        it('setAccessCode / verifyAccessCode / clearAccessCode hoạt động với scrypt hash', async () => {
+            const created = await seedLineage('Họ Phạm Bảo Mật')
+
+            await expect(lineagesLocalDal.setAccessCode(created.id, '123')).rejects.toThrow()
+
+            const setRes = await lineagesLocalDal.setAccessCode(created.id, 'AB1234')
+            expect(setRes.requires_access_code).toBe(true)
+
+            const loaded = await lineagesLocalDal.get(created.id)
+            expect(loaded.requires_access_code).toBe(true)
+
+            const ok = await lineagesLocalDal.verifyAccessCode(created.id, 'AB1234')
+            expect(ok.verified).toBe(true)
+
+            const bad = await lineagesLocalDal.verifyAccessCode(created.id, 'WRONG1')
+            expect(bad.verified).toBe(false)
+
+            const cleared = await lineagesLocalDal.clearAccessCode(created.id)
+            expect(cleared.requires_access_code).toBe(false)
+            await expect(lineagesLocalDal.verifyAccessCode(created.id, 'AB1234')).rejects.toThrow()
+        })
+    })
 })

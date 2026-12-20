@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect } from 'vitest';
 import { calculateKinship } from './bfs-pathfinder';
 import type { FamilyChartDatum } from '@/lib/transforms/family-chart-transform';
 
@@ -471,5 +471,72 @@ describe('calculateKinship', () => {
     const husband = makePerson('husband', 'M', { spouses: ['wife'] });
     const data = [parent, brother, wife, husband];
     expect(calculateKinship('husband', 'brother', data)?.term).toBe('Anh họ (nội) vợ');
+  });
+
+  // ── REGIONAL DIALECT TESTS (Bắc / Trung / Nam) ────────────────────────────
+
+  it('regional dialects: direct parents differ across Bắc / Trung / Nam', () => {
+    const child = makePerson('child', 'M', { parents: ['father', 'mother'] });
+    const father = makePerson('father', 'M', { children: ['child'] });
+    const mother = makePerson('mother', 'F', { children: ['child'] });
+    const data = [child, father, mother];
+
+    expect(calculateKinship('child', 'father', data, 'bac')?.term).toBe('Cha');
+    expect(calculateKinship('child', 'mother', data, 'bac')?.term).toBe('Mẹ');
+    expect(calculateKinship('child', 'father', data, 'trung')?.term).toBe('Ba');
+    expect(calculateKinship('child', 'mother', data, 'trung')?.term).toBe('Mạ');
+    expect(calculateKinship('child', 'father', data, 'nam')?.term).toBe('Ba');
+    expect(calculateKinship('child', 'mother', data, 'nam')?.term).toBe('Má');
+  });
+
+  it('regional dialects: paternal older aunt → Bác gái (Bắc), O (Trung), Cô (Nam)', () => {
+    const grandpa = makePerson('grandpa', 'M', { children: ['aunt_older', 'father'], generation_number: 1 });
+    const auntOlder = makePerson('aunt_older', 'F', { parents: ['grandpa'], spouses: ['uncle_inlaw'], generation_number: 2, birth_year: 1950 });
+    const uncleInLaw = makePerson('uncle_inlaw', 'M', { spouses: ['aunt_older'] });
+    const father = makePerson('father', 'M', { parents: ['grandpa'], children: ['A'], generation_number: 2, birth_year: 1955 });
+    const A = makePerson('A', 'M', { parents: ['father'], generation_number: 3 });
+    const data = [grandpa, auntOlder, uncleInLaw, father, A];
+
+    expect(calculateKinship('A', 'aunt_older', data, 'bac')?.term).toBe('Bác gái');
+    expect(calculateKinship('A', 'aunt_older', data, 'trung')?.term).toBe('O');
+    expect(calculateKinship('A', 'aunt_older', data, 'nam')?.term).toBe('Cô');
+    expect(calculateKinship('A', 'uncle_inlaw', data, 'trung')?.term).toBe('Dượng');
+    expect(calculateKinship('A', 'uncle_inlaw', data, { region: 'nam' })?.term).toBe('Dượng');
+  });
+
+  it('regional dialects: maternal older aunt → Bác gái (Bắc), Dì (Trung & Nam)', () => {
+    const grandma = makePerson('grandma', 'F', { children: ['aunt_older', 'mother'], generation_number: 1 });
+    const auntOlder = makePerson('aunt_older', 'F', { parents: ['grandma'], generation_number: 2, birth_year: 1952 });
+    const mother = makePerson('mother', 'F', { parents: ['grandma'], children: ['A'], generation_number: 2, birth_year: 1958 });
+    const A = makePerson('A', 'M', { parents: ['mother'], generation_number: 3 });
+    const data = [grandma, auntOlder, mother, A];
+
+    expect(calculateKinship('A', 'aunt_older', data, 'bac')?.term).toBe('Bác gái');
+    expect(calculateKinship('A', 'aunt_older', data, 'trung')?.term).toBe('Dì');
+    expect(calculateKinship('A', 'aunt_older', data, 'nam')?.term).toBe('Dì');
+  });
+
+  it('regional dialects: great-grandparents (+3) → Cụ (Bắc) vs Ông/Bà cố (Trung & Nam)', () => {
+    const greatGrandpa = makePerson('ggp', 'M', { children: ['gp'], generation_number: 1 });
+    const grandpa = makePerson('gp', 'M', { parents: ['ggp'], children: ['dad'], generation_number: 2 });
+    const dad = makePerson('dad', 'M', { parents: ['gp'], children: ['A'], generation_number: 3 });
+    const A = makePerson('A', 'M', { parents: ['dad'], generation_number: 4 });
+    const data = [greatGrandpa, grandpa, dad, A];
+
+    expect(calculateKinship('A', 'ggp', data, 'bac')?.term).toBe('Cụ ông nội');
+    expect(calculateKinship('A', 'ggp', data, 'trung')?.term).toBe('Ông cố nội');
+    expect(calculateKinship('A', 'ggp', data, 'nam')?.term).toBe('Ông cố nội');
+  });
+
+  it('regional dialects: spouse parents → Bố/Mẹ (Bắc), Ba/Mạ (Trung), Ba/Má (Nam)', () => {
+    const fil = makePerson('fil', 'M', { children: ['wife'] });
+    const mil = makePerson('mil', 'F', { children: ['wife'] });
+    const wife = makePerson('wife', 'F', { parents: ['fil', 'mil'], spouses: ['husband'] });
+    const husband = makePerson('husband', 'M', { spouses: ['wife'] });
+    const data = [fil, mil, wife, husband];
+
+    expect(calculateKinship('husband', 'fil', data, 'bac')?.term).toBe('Bố vợ');
+    expect(calculateKinship('husband', 'mil', data, 'nam')?.term).toBe('Má vợ');
+    expect(calculateKinship('husband', 'mil', data, 'trung')?.term).toBe('Mạ vợ');
   });
 });

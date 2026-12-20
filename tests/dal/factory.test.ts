@@ -18,6 +18,12 @@ describe('getDAL()', () => {
         expect(dal.persons).toBeDefined()
         expect(dal.relationships).toBeDefined()
         expect(dal.events).toBeDefined()
+        expect(dal.branches).toBeDefined()
+        expect(dal.media).toBeDefined()
+        expect(dal.fundEntries).toBeDefined()
+        expect(dal.announcements).toBeDefined()
+        expect(dal.comments).toBeDefined()
+        expect(dal.auditLogs).toBeDefined()
     })
 
     it('throw error khi DATA_MODE=api (chưa implement)', async () => {

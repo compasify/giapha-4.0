@@ -39,13 +39,22 @@ if (fs.existsSync(publicSrc)) {
   fs.cpSync(publicSrc, publicDst, { recursive: true })
 }
 
-// 3b. Ensure prisma/schema.prisma is in standalone (belt-and-suspenders with outputFileTracingIncludes)
+// 3b. Ensure prisma/schema.prisma & prisma/migrations/ are in standalone (belt-and-suspenders with outputFileTracingIncludes)
 const schemaSrc = path.join(ROOT, 'prisma', 'schema.prisma')
 const schemaDst = path.join(STANDALONE_DST, 'prisma', 'schema.prisma')
 if (fs.existsSync(schemaSrc)) {
   fs.mkdirSync(path.dirname(schemaDst), { recursive: true })
   fs.copyFileSync(schemaSrc, schemaDst)
   console.log('Prisma schema copied to standalone/prisma/schema.prisma')
+}
+
+const migrationsSrc = path.join(ROOT, 'prisma', 'migrations')
+const migrationsDst = path.join(STANDALONE_DST, 'prisma', 'migrations')
+if (fs.existsSync(migrationsSrc)) {
+  fs.rmSync(migrationsDst, { recursive: true, force: true })
+  fs.mkdirSync(path.dirname(migrationsDst), { recursive: true })
+  fs.cpSync(migrationsSrc, migrationsDst, { recursive: true })
+  console.log('Prisma migrations copied to standalone/prisma/migrations/')
 }
 
 // 3c. Copy migration runner script (CJS, runs outside Turbopack)

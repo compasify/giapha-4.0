@@ -1,10 +1,23 @@
 import type { FamilyChartDatum } from '@/lib/transforms/family-chart-transform';
-import { lookupKinshipTerm, lookupSpouseTerm, lookupInLawTerm, lookupSpouseRelativeTerm, type KinshipSide, type Gender } from './kinship-terms';
+import {
+  lookupKinshipTerm,
+  lookupSpouseTerm,
+  lookupInLawTerm,
+  lookupSpouseRelativeTerm,
+  type KinshipSide,
+  type Gender,
+  type KinshipRegion,
+} from './kinship-terms';
 
 export interface KinshipResult {
   term: string;
   path: string[];
   description: string;
+  region?: KinshipRegion;
+}
+
+export interface CalculateKinshipOptions {
+  region?: KinshipRegion;
 }
 
 interface BfsNode {
@@ -113,14 +126,11 @@ function analyzePath(path: BfsNode[]): PathAnalysis {
     }
   }
 
-  // Determine side based on path through ancestors
   let side: KinshipSide = 'direct';
   if (!isDirectLine && commonAncestorId) {
-    // Collateral: check if common ancestor is on paternal or maternal side
-    // For simplicity: if the first step from A goes to a parent, check that parent's gender
     const firstStep = path[0];
     if (firstStep.edgeType === 'parent') {
-      side = 'paternal'; // default to paternal for now
+      side = 'paternal';
     }
   }
 
@@ -144,18 +154,30 @@ function determineIsOlder(
   return undefined;
 }
 
+function resolveRegion(
+  regionOrOptions?: KinshipRegion | CalculateKinshipOptions,
+): KinshipRegion {
+  if (!regionOrOptions) return 'bac';
+  if (typeof regionOrOptions === 'string') return regionOrOptions;
+  return regionOrOptions.region ?? 'bac';
+}
+
 export function calculateKinship(
   personAId: string,
   personBId: string,
   data: FamilyChartDatum[],
+  regionOrOptions?: KinshipRegion | CalculateKinshipOptions,
 ): KinshipResult | null {
   if (personAId === personBId) return null;
+  const region = resolveRegion(regionOrOptions);
+
   const dataMap = new Map(data.map((d) => [d.id, d]));
   const personA = dataMap.get(personAId);
   const personB = dataMap.get(personBId);
   if (!personA || !personB) return null;
   const path = bfsPath(personAId, personBId, dataMap);
   if (!path) return null;
+
   const genderB = personB.data.gender as Gender;
   const nameA = personA.data.full_name || personA.data.ten;
   const nameB = personB.data.full_name || personB.data.ten;
@@ -163,7 +185,8 @@ export function calculateKinship(
   const makeResult = (term: string): KinshipResult => ({
     term,
     path: makePath(),
-    description: `${nameB} l\u00e0 ${term} c\u1ee7a ${nameA}`,
+    description: `${nameB} là ${term} của ${nameA}`,
+    region,
   });
 
   // ── Case 0: Direct spouse (single spouse edge) ───────────────────────────
@@ -179,13 +202,11 @@ export function calculateKinship(
   const startsWithSpouse = firstEdge?.edgeType === 'spouse';
 
   // ── Case 1: Terminal spouse (B is spouse of a blood relative) ─────────────
-  // Path: A → ... → bloodRelative → B(spouse)
-  // Example: A → son → son's wife = Con dâu
   if (endsWithSpouse && !startsWithSpouse) {
     const bloodPath = path.slice(0, -1);
     const bloodRelativeId = lastEdge.parent!;
     const bloodRelative = dataMap.get(bloodRelativeId);
-    if (!bloodRelative) return makeResult('H\u1ecd h\u00e0ng (qua h\u00f4n nh\u00e2n)');
+    if (!bloodRelative) return makeResult('Họ hàng (qua hôn nhân)');
 
     const bloodGender = bloodRelative.data.gender as Gender;
     const bloodAnalysis = analyzePath(bloodPath);
@@ -210,19 +231,17 @@ export function calculateKinship(
       }
     }
 
-    const bloodTerm = lookupKinshipTerm(bloodAnalysis.genDiff, side, bloodGender, isOlder);
-    if (!bloodTerm) return makeResult('H\u1ecd h\u00e0ng (qua h\u00f4n nh\u00e2n)');
+    const bloodTerm = lookupKinshipTerm(bloodAnalysis.genDiff, side, bloodGender, isOlder, region);
+    if (!bloodTerm) return makeResult('Họ hàng (qua hôn nhân)');
 
-    return makeResult(lookupInLawTerm(bloodTerm, genderB));
+    return makeResult(lookupInLawTerm(bloodTerm, genderB, region));
   }
 
   // ── Case 2: Initial spouse (B is blood relative of A's spouse) ────────────
-  // Path: A → spouse → ... → B
-  // Example: A → wife → wife's father = Bố vợ
   if (startsWithSpouse && !endsWithSpouse) {
     const spouseId = firstEdge.id;
     const spouse = dataMap.get(spouseId);
-    if (!spouse) return makeResult('H\u1ecd h\u00e0ng (qua h\u00f4n nh\u00e2n)');
+    if (!spouse) return makeResult('Họ hàng (qua hôn nhân)');
     const spouseGender = spouse.data.gender as Gender;
 
     const bloodPath = path.slice(1);
@@ -248,18 +267,18 @@ export function calculateKinship(
       }
     }
 
-    const bloodTerm = lookupKinshipTerm(bloodAnalysis.genDiff, side, genderB, isOlder);
-    if (!bloodTerm) return makeResult('H\u1ecd h\u00e0ng (qua h\u00f4n nh\u00e2n)');
+    const bloodTerm = lookupKinshipTerm(bloodAnalysis.genDiff, side, genderB, isOlder, region);
+    if (!bloodTerm) return makeResult('Họ hàng (qua hôn nhân)');
 
     return makeResult(lookupSpouseRelativeTerm(bloodTerm, spouseGender));
   }
 
   // ── Case 3: Both ends spouse (complex) ────────────────────────────────────
   if (startsWithSpouse && endsWithSpouse) {
-    return makeResult('H\u1ecd h\u00e0ng (qua h\u00f4n nh\u00e2n)');
+    return makeResult('Họ hàng (qua hôn nhân)');
   }
 
-  // ── Case 4: Blood-only path (original logic) ─────────────────────────────
+  // ── Case 4: Blood-only path ───────────────────────────────────────────────
   let resolvedSide = analysis.side;
   const firstParentStep = path.find((n) => n.edgeType === 'parent') ?? null;
   if (firstParentStep && analysis.commonAncestorId) {
@@ -276,6 +295,7 @@ export function calculateKinship(
       if (mediator) isOlder = determineIsOlder(mediator, personB);
     }
   }
+
   // Direct line: genDiff 0-1 use 'direct'; genDiff >= 2 resolve to paternal/maternal
   let side: KinshipSide;
   if (analysis.isDirectLine) {
@@ -288,12 +308,14 @@ export function calculateKinship(
   } else {
     side = resolvedSide;
   }
-  const term = lookupKinshipTerm(analysis.genDiff, side, genderB, isOlder);
+
+  const term = lookupKinshipTerm(analysis.genDiff, side, genderB, isOlder, region);
   if (!term) {
     return {
-      term: `H\u1ecd h\u00e0ng (${Math.abs(analysis.genDiff)} \u0111\u1eddi)`,
+      term: `Họ hàng (${Math.abs(analysis.genDiff)} đời)`,
       path: makePath(),
-      description: `${nameB} l\u00e0 h\u1ecd h\u00e0ng c\u1ee7a ${nameA}`,
+      description: `${nameB} là họ hàng của ${nameA}`,
+      region,
     };
   }
 

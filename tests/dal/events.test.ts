@@ -1,7 +1,7 @@
 // Test cho Events Local DAL
 import { describe, it, expect, beforeEach } from 'vitest'
 import { eventsLocalDal } from '@/lib/dal/local/events-local-dal'
-import { cleanDatabase, seedLineage, seedEvent } from '../helpers'
+import { cleanDatabase, seedLineage, seedEvent, seedPerson } from '../helpers'
 
 describe('eventsLocalDal', () => {
     let lineageId: number
@@ -106,6 +106,63 @@ describe('eventsLocalDal', () => {
             await eventsLocalDal.delete(created.id)
 
             await expect(eventsLocalDal.get(created.id)).rejects.toThrow()
+        })
+    })
+
+    describe('flexible_dates & participants persistence', () => {
+        it('persist và cập nhật flexible_dates + participant_ids', async () => {
+            const p1 = await seedPerson(lineageId, { ten: 'Tổ' })
+            const p2 = await seedPerson(lineageId, { ten: 'Trưởng' })
+
+            const created = await eventsLocalDal.create(lineageId, {
+                title: 'Giỗ tổ hằng năm',
+                event_type: 'gio',
+                is_recurring: true,
+                participant_ids: [p1.id, p2.id],
+                flexible_dates_attributes: [
+                    {
+                        date_type: 'event',
+                        solar_year: 2026,
+                        solar_month: 4,
+                        solar_day: 26,
+                        lunar_year: 2026,
+                        lunar_month: 3,
+                        lunar_day: 10,
+                        lunar_leap_month: false,
+                        calendar_type: 'lunar',
+                    },
+                ],
+            })
+
+            expect(created.participants).toHaveLength(2)
+            expect(created.participants.map((p) => p.id)).toEqual([p1.id, p2.id])
+            expect(created.flexible_dates).toHaveLength(1)
+            expect(created.flexible_dates[0].lunar_day).toBe(10)
+            expect(created.flexible_dates[0].lunar_month).toBe(3)
+
+            // List summary reports accurate participants_count, is_recurring & flexible_dates
+            const listed = await eventsLocalDal.list({ lineageId })
+            expect(listed.data[0].participants_count).toBe(2)
+            expect(listed.data[0].is_recurring).toBe(true)
+            expect(listed.data[0].flexible_dates).toHaveLength(1)
+            expect(listed.data[0].flexible_dates?.[0].lunar_day).toBe(10)
+
+            // Update replaces participants and dates cleanly
+            const updated = await eventsLocalDal.update(created.id, {
+                participant_ids: [p2.id],
+                flexible_dates_attributes: [
+                    {
+                        date_type: 'event',
+                        lunar_month: 3,
+                        lunar_day: 11,
+                        calendar_type: 'lunar',
+                    },
+                ],
+            })
+
+            expect(updated.participants).toHaveLength(1)
+            expect(updated.participants[0].id).toBe(p2.id)
+            expect(updated.flexible_dates[0].lunar_day).toBe(11)
         })
     })
 })

@@ -5,8 +5,15 @@ import { prisma } from '@/lib/db'
 // Xóa toàn bộ data (giữ schema) — dùng giữa describe blocks
 export async function cleanDatabase() {
     // Thứ tự xóa quan trọng vì foreign keys
+    await prisma.eventParticipant.deleteMany()
+    await prisma.personComment.deleteMany()
+    await prisma.lineageAuditLog.deleteMany()
+    await prisma.genealogyMedia.deleteMany()
+    await prisma.lineageFundEntry.deleteMany()
+    await prisma.lineageAnnouncement.deleteMany()
     await prisma.relationship.deleteMany()
     await prisma.event.deleteMany()
+    await prisma.branch.deleteMany()
     await prisma.person.deleteMany()
     await prisma.lineage.deleteMany()
 }
@@ -25,9 +32,11 @@ export async function seedPerson(lineageId: number, overrides: Partial<{
     ten: string
     gender: string
     isAlive: boolean
-    generationNumber: number
+    generationNumber: number | null
     birthOrder: number
     birthDateJson: string
+    deathDateJson: string
+    branchId: number | null
 }> = {}) {
     return prisma.person.create({
         data: {
@@ -37,9 +46,12 @@ export async function seedPerson(lineageId: number, overrides: Partial<{
             ten: overrides.ten ?? 'A',
             gender: overrides.gender ?? 'male',
             isAlive: overrides.isAlive ?? true,
-            generationNumber: overrides.generationNumber ?? 1,
+            generationNumber:
+                overrides.generationNumber !== undefined ? overrides.generationNumber : 1,
             birthOrder: overrides.birthOrder ?? 0,
             birthDateJson: overrides.birthDateJson ?? null,
+            deathDateJson: overrides.deathDateJson ?? null,
+            branchId: overrides.branchId ?? null,
         },
     })
 }

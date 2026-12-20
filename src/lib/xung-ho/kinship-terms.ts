@@ -1,15 +1,26 @@
 /**
- * Vietnamese kinship term lookup table.
+ * Vietnamese kinship term lookup table supporting Bắc / Trung / Nam regional dialects.
  *
  * Terms are keyed by: generation_diff (positive = older generation),
- * side (paternal/maternal), and gender of the relative.
+ * side (paternal/maternal/direct), gender of the relative, and regional dialect.
  *
- * Birth order (anh/chi vs em) is resolved at runtime by comparing
+ * Birth order (anh/chị vs em, bác vs chú/cô/dì) is resolved at runtime by comparing
  * birth_year or generation_number.
  */
 
 export type KinshipSide = 'paternal' | 'maternal' | 'direct';
 export type Gender = 'M' | 'F';
+export type KinshipRegion = 'bac' | 'trung' | 'nam';
+
+export const KINSHIP_REGIONS: ReadonlyArray<{
+  id: KinshipRegion;
+  label: string;
+  description: string;
+}> = [
+  { id: 'bac', label: 'Miền Bắc', description: 'Bố/Mẹ, Bác/Chú/Cô/Dì, Cụ/Kỵ' },
+  { id: 'trung', label: 'Miền Trung', description: 'Ba/Mạ, Bác/Chú/O/Dì, Ông Cố/Ông Sơ' },
+  { id: 'nam', label: 'Miền Nam', description: 'Ba/Má, Bác/Chú/Cô/Dì, Ông Cố/Ông Sơ' },
+];
 
 interface KinshipKey {
   genDiff: number;
@@ -23,6 +34,7 @@ function key(k: KinshipKey): string {
   return `${k.genDiff}:${k.side}:${k.gender}:${older}`;
 }
 
+// Base terms (Miền Bắc — default for backward compatibility)
 // genDiff = generation of B relative to A
 // positive = B is older generation (ancestor direction)
 // negative = B is younger generation (descendant direction)
@@ -30,7 +42,6 @@ function key(k: KinshipKey): string {
 const TERMS = new Map<string, string>();
 
 // ── Direct line (parent/child/grandparent/grandchild) ──────────────────────
-// +1 = parent generation
 TERMS.set(key({ genDiff: 1, side: 'direct', gender: 'M', isOlder: undefined }), 'Cha');
 TERMS.set(key({ genDiff: 1, side: 'direct', gender: 'F', isOlder: undefined }), 'Mẹ');
 
@@ -79,7 +90,6 @@ TERMS.set(key({ genDiff: -5, side: 'direct', gender: 'M' }), 'Chít trai');
 TERMS.set(key({ genDiff: -5, side: 'direct', gender: 'F' }), 'Chít gái');
 
 // ── Same generation (siblings/cousins) ─────────────────────────────────────
-// 0, same gen, older
 TERMS.set(key({ genDiff: 0, side: 'direct', gender: 'M', isOlder: true }), 'Anh');
 TERMS.set(key({ genDiff: 0, side: 'direct', gender: 'F', isOlder: true }), 'Chị');
 TERMS.set(key({ genDiff: 0, side: 'direct', gender: 'M', isOlder: false }), 'Em trai');
@@ -98,21 +108,15 @@ TERMS.set(key({ genDiff: 0, side: 'maternal', gender: 'M', isOlder: false }), 'E
 TERMS.set(key({ genDiff: 0, side: 'maternal', gender: 'F', isOlder: false }), 'Em họ gái (ngoại)');
 
 // ── Paternal uncles/aunts (+1 gen, collateral) ─────────────────────────────
-// Father's older brother
 TERMS.set(key({ genDiff: 1, side: 'paternal', gender: 'M', isOlder: true }), 'Bác trai');
-// Father's younger brother
 TERMS.set(key({ genDiff: 1, side: 'paternal', gender: 'M', isOlder: false }), 'Chú');
-// Father's sister
 TERMS.set(key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: true }), 'Bác gái');
 TERMS.set(key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: false }), 'Cô');
 
 // ── Maternal uncles/aunts (+1 gen, collateral) ─────────────────────────────
-// Mother's brother
 TERMS.set(key({ genDiff: 1, side: 'maternal', gender: 'M', isOlder: true }), 'Cậu');
 TERMS.set(key({ genDiff: 1, side: 'maternal', gender: 'M', isOlder: false }), 'Cậu');
-// Mother's older sister
 TERMS.set(key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: true }), 'Bác gái');
-// Mother's younger sister
 TERMS.set(key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: false }), 'Dì');
 
 // ── Nephew/niece (-1 gen, collateral) ──────────────────────────────────────
@@ -124,10 +128,53 @@ TERMS.set(key({ genDiff: -1, side: 'maternal', gender: 'F' }), 'Cháu gái');
 // ── Spouse ─────────────────────────────────────────────────────────────────
 TERMS.set('spouse:M', 'Chồng');
 TERMS.set('spouse:F', 'Vợ');
+
+// ── Regional Dialect Overrides (Miền Trung & Miền Nam) ─────────────────────
+
+const REGIONAL_TERM_OVERRIDES: Record<Exclude<KinshipRegion, 'bac'>, Map<string, string>> = {
+  trung: new Map<string, string>([
+    // Parents
+    [key({ genDiff: 1, side: 'direct', gender: 'M' }), 'Ba'],
+    [key({ genDiff: 1, side: 'direct', gender: 'F' }), 'Mạ'],
+    // Great-grandparents (+3 = Ông/Bà Cố, +4 = Ông/Bà Sơ)
+    [key({ genDiff: 3, side: 'paternal', gender: 'M' }), 'Ông cố nội'],
+    [key({ genDiff: 3, side: 'paternal', gender: 'F' }), 'Bà cố nội'],
+    [key({ genDiff: 3, side: 'maternal', gender: 'M' }), 'Ông cố ngoại'],
+    [key({ genDiff: 3, side: 'maternal', gender: 'F' }), 'Bà cố ngoại'],
+    [key({ genDiff: 4, side: 'paternal', gender: 'M' }), 'Ông sơ nội'],
+    [key({ genDiff: 4, side: 'paternal', gender: 'F' }), 'Bà sơ nội'],
+    [key({ genDiff: 4, side: 'maternal', gender: 'M' }), 'Ông sơ ngoại'],
+    [key({ genDiff: 4, side: 'maternal', gender: 'F' }), 'Bà sơ ngoại'],
+    // Paternal aunt (older & younger) → O
+    [key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: true }), 'O'],
+    [key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: false }), 'O'],
+    // Maternal aunt (older & younger) → Dì
+    [key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: true }), 'Dì'],
+    [key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: false }), 'Dì'],
+  ]),
+  nam: new Map<string, string>([
+    // Parents
+    [key({ genDiff: 1, side: 'direct', gender: 'M' }), 'Ba'],
+    [key({ genDiff: 1, side: 'direct', gender: 'F' }), 'Má'],
+    // Great-grandparents (+3 = Ông/Bà Cố, +4 = Ông/Bà Sơ)
+    [key({ genDiff: 3, side: 'paternal', gender: 'M' }), 'Ông cố nội'],
+    [key({ genDiff: 3, side: 'paternal', gender: 'F' }), 'Bà cố nội'],
+    [key({ genDiff: 3, side: 'maternal', gender: 'M' }), 'Ông cố ngoại'],
+    [key({ genDiff: 3, side: 'maternal', gender: 'F' }), 'Bà cố ngoại'],
+    [key({ genDiff: 4, side: 'paternal', gender: 'M' }), 'Ông sơ nội'],
+    [key({ genDiff: 4, side: 'paternal', gender: 'F' }), 'Bà sơ nội'],
+    [key({ genDiff: 4, side: 'maternal', gender: 'M' }), 'Ông sơ ngoại'],
+    [key({ genDiff: 4, side: 'maternal', gender: 'F' }), 'Bà sơ ngoại'],
+    // Paternal aunt (older & younger) → Cô
+    [key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: true }), 'Cô'],
+    [key({ genDiff: 1, side: 'paternal', gender: 'F', isOlder: false }), 'Cô'],
+    // Maternal aunt (older & younger) → Dì
+    [key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: true }), 'Dì'],
+    [key({ genDiff: 1, side: 'maternal', gender: 'F', isOlder: false }), 'Dì'],
+  ]),
+};
+
 // ── In-law term mapping ────────────────────────────────────────────────────
-// Maps: blood-relative term → in-law term, keyed by target gender.
-// Used when BFS path ends with a spouse edge: the blood relative is the person
-// BEFORE the spouse edge, and we convert their term to the in-law equivalent.
 
 const IN_LAW_TERMS = new Map<string, string>();
 
@@ -162,6 +209,7 @@ IN_LAW_TERMS.set('Em họ gái (ngoại):M', 'Em rể họ (ngoại)');
 // Paternal uncle/aunt's spouse (thím, dượng, bác dâu)
 IN_LAW_TERMS.set('Chú:F', 'Thím');
 IN_LAW_TERMS.set('Cô:M', 'Dượng');
+IN_LAW_TERMS.set('O:M', 'Dượng');
 IN_LAW_TERMS.set('Bác trai:F', 'Bác dâu');
 IN_LAW_TERMS.set('Bác gái:M', 'Bác rể');
 
@@ -170,16 +218,20 @@ IN_LAW_TERMS.set('Cậu:F', 'Mợ');
 IN_LAW_TERMS.set('Dì:M', 'Dượng');
 
 // ── Spouse's relative term mapping ──────────────────────────────────────────
-// Used when BFS path STARTS with a spouse edge: B is a blood relative of A's spouse.
-// Key: bloodTerm (B's relation to A's spouse) + ':' + A's spouse gender
 
 const SPOUSE_RELATIVE_TERMS = new Map<string, string>();
 
-// Spouse's parent (bố/mẹ vợ/chồng)
+// Spouse's parent (bố/mẹ/ba/má/mạ vợ/chồng)
 SPOUSE_RELATIVE_TERMS.set('Cha:F', 'Bố vợ');
 SPOUSE_RELATIVE_TERMS.set('Cha:M', 'Bố chồng');
 SPOUSE_RELATIVE_TERMS.set('Mẹ:F', 'Mẹ vợ');
 SPOUSE_RELATIVE_TERMS.set('Mẹ:M', 'Mẹ chồng');
+SPOUSE_RELATIVE_TERMS.set('Ba:F', 'Ba vợ');
+SPOUSE_RELATIVE_TERMS.set('Ba:M', 'Ba chồng');
+SPOUSE_RELATIVE_TERMS.set('Má:F', 'Má vợ');
+SPOUSE_RELATIVE_TERMS.set('Má:M', 'Má chồng');
+SPOUSE_RELATIVE_TERMS.set('Mạ:F', 'Mạ vợ');
+SPOUSE_RELATIVE_TERMS.set('Mạ:M', 'Mạ chồng');
 
 // Spouse's sibling
 SPOUSE_RELATIVE_TERMS.set('Anh:F', 'Anh vợ');
@@ -201,8 +253,17 @@ SPOUSE_RELATIVE_TERMS.set('Ông ngoại:M', 'Ông ngoại chồng');
 SPOUSE_RELATIVE_TERMS.set('Bà ngoại:F', 'Bà ngoại vợ');
 SPOUSE_RELATIVE_TERMS.set('Bà ngoại:M', 'Bà ngoại chồng');
 
+function getTermForRegion(k: KinshipKey, region: KinshipRegion): string | undefined {
+  const mapKey = key(k);
+  if (region !== 'bac') {
+    const regional = REGIONAL_TERM_OVERRIDES[region].get(mapKey);
+    if (regional) return regional;
+  }
+  return TERMS.get(mapKey);
+}
+
 /**
- * Look up Vietnamese kinship term.
+ * Look up Vietnamese kinship term with optional regional dialect (`bac` | `trung` | `nam`).
  * Returns the term string or null if no match found.
  */
 export function lookupKinshipTerm(
@@ -210,22 +271,23 @@ export function lookupKinshipTerm(
   side: KinshipSide,
   gender: Gender,
   isOlder?: boolean,
+  region: KinshipRegion = 'bac',
 ): string | null {
   // Try exact match with isOlder
   if (isOlder !== undefined) {
-    const exact = TERMS.get(key({ genDiff, side, gender, isOlder }));
+    const exact = getTermForRegion({ genDiff, side, gender, isOlder }, region);
     if (exact) return exact;
   }
 
   // Try without isOlder (wildcard)
-  const wildcard = TERMS.get(key({ genDiff, side, gender }));
+  const wildcard = getTermForRegion({ genDiff, side, gender }, region);
   if (wildcard) return wildcard;
 
   // Fallback: try direct side for collateral relationships
   if (side !== 'direct') {
-    const direct = TERMS.get(key({ genDiff, side: 'direct', gender, isOlder }));
+    const direct = getTermForRegion({ genDiff, side: 'direct', gender, isOlder }, region);
     if (direct) return direct;
-    const directWild = TERMS.get(key({ genDiff, side: 'direct', gender }));
+    const directWild = getTermForRegion({ genDiff, side: 'direct', gender }, region);
     if (directWild) return directWild;
   }
 
@@ -242,11 +304,17 @@ export function lookupSpouseTerm(gender: Gender): string {
 
 /**
  * Look up in-law term when BFS path ends with a spouse edge.
- * @param bloodRelativeTerm - the kinship term of the blood relative (person before spouse edge)
- * @param targetGender - gender of the actual target person (the spouse)
- * @returns the in-law term, or a generic fallback like "Vợ/Chồng [bloodTerm]"
  */
-export function lookupInLawTerm(bloodRelativeTerm: string, targetGender: Gender): string {
+export function lookupInLawTerm(
+  bloodRelativeTerm: string,
+  targetGender: Gender,
+  region: KinshipRegion = 'bac',
+): string {
+  // In Miền Nam & Miền Trung, wife of father's older brother (Bác trai) is often called "Bác gái"
+  if (region !== 'bac' && bloodRelativeTerm === 'Bác trai' && targetGender === 'F') {
+    return 'Bác gái';
+  }
+
   const inLaw = IN_LAW_TERMS.get(`${bloodRelativeTerm}:${targetGender}`);
   if (inLaw) return inLaw;
 
@@ -257,11 +325,11 @@ export function lookupInLawTerm(bloodRelativeTerm: string, targetGender: Gender)
 
 /**
  * Look up term for a blood relative of A's spouse (path starts with spouse edge).
- * @param relativeTermToSpouse - B's kinship term relative to A's spouse
- * @param spouseGender - gender of A's spouse (the intermediate person)
- * @returns the spouse-relative term, or a generic fallback
  */
-export function lookupSpouseRelativeTerm(relativeTermToSpouse: string, spouseGender: Gender): string {
+export function lookupSpouseRelativeTerm(
+  relativeTermToSpouse: string,
+  spouseGender: Gender,
+): string {
   const term = SPOUSE_RELATIVE_TERMS.get(`${relativeTermToSpouse}:${spouseGender}`);
   if (term) return term;
 

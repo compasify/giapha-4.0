@@ -59,7 +59,9 @@ export interface GenealogyEventSummary {
   event_type: EventType;
   description: string | null;
   location: string | null;
+  is_recurring?: boolean;
   participants_count: number;
+  flexible_dates?: EventFlexibleDate[];
   created_at: string;
 }
 

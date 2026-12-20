@@ -14,7 +14,6 @@ export default defineConfig({
         testTimeout: 15000,
         exclude: [
             '**/node_modules/**',
-            '**/bfs-pathfinder.test.ts',
         ],
         // Setup env vars cho test — dùng absolute path
         env: {

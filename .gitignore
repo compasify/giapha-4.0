@@ -44,7 +44,7 @@ docs
 plans
 
 # SQLite database files
-data/
+/data/
 *.db
 *.db-journal
 *.db-wal

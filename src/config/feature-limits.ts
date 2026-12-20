@@ -1,6 +1,5 @@
 /**
- * Configurable feature limits per user subscription tier.
- * Values can be overridden by server-driven config in the future.
+ * Feature configuration — Gia Phả 365 is 100% free & open-source with no paywall or tier caps.
  */
 
 export type UserTier = 'free' | 'premium';
@@ -9,17 +8,16 @@ export interface CombinedViewLimits {
   maxLineages: number;
 }
 
-const TIER_LIMITS: Record<UserTier, CombinedViewLimits> = {
-  free: { maxLineages: 3 },
-  premium: { maxLineages: 10 },
-};
+/** Unlimited lineages in combined view (no paywall or tier restrictions). */
+export const UNLIMITED_LINEAGES = Number.MAX_SAFE_INTEGER;
 
 /**
  * Get the maximum number of lineages allowed in combined view.
- * Default fallback: 3 (free tier).
+ * All features are 100% free and unlimited.
  */
-export function getMaxCombinedLineages(tier: UserTier = 'free'): number {
-  return TIER_LIMITS[tier]?.maxLineages ?? 3;
+export function getMaxCombinedLineages(tier?: UserTier): number {
+  void tier;
+  return UNLIMITED_LINEAGES;
 }
 
 /** Color palette for lineage differentiation in combined view (WCAG AA contrast) */

@@ -19,6 +19,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         const ransack = parseRansackParams(searchParams)
         const name = ransack['full_name_cont'] || ransack['name_cont'] || undefined
         const gender = ransack['gender_eq'] || undefined
+        const branchIdRaw = searchParams.get('branch_id') || ransack['branch_id_eq']
+        const branch_id = branchIdRaw ? Number(branchIdRaw) : undefined
         const page = Number(searchParams.get('page') || '1')
         const perPage = Number(searchParams.get('per_page') || '20')
 
@@ -26,6 +28,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         const result = await dal.persons.listByLineage(lineageId, {
             name,
             gender,
+            branch_id: branch_id && Number.isFinite(branch_id) ? branch_id : undefined,
             page,
             per_page: perPage,
         })

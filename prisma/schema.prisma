@@ -12,55 +12,86 @@ datasource db {
 
 // Mirror của Rails Lineage model
 model Lineage {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String?
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt      @map("updated_at")
-  persons     Person[]
-  events      Event[]
+  id               Int                   @id @default(autoincrement())
+  name             String
+  description      String?
+  originStory      String?               @map("origin_story")
+  originLocation   String?               @map("origin_location")
+  privacyLevel     Int                   @default(1) @map("privacy_level")
+  settings         String                @default("{}")
+  accessCodeDigest String?               @map("access_code_digest")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt      @map("updated_at")
+  persons          Person[]
+  events           Event[]
+  branches         Branch[]
+  media            GenealogyMedia[]
+  fundEntries      LineageFundEntry[]
+  announcements    LineageAnnouncement[]
+  comments         PersonComment[]
+  auditLogs        LineageAuditLog[]
 
   @@map("lineages")
 }
 
+// Chi / nhánh trong dòng họ
+model Branch {
+  id              Int      @id @default(autoincrement())
+  lineageId       Int      @map("lineage_id")
+  name            String
+  code            String?
+  description     String?
+  founderPersonId Int?     @map("founder_person_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt      @map("updated_at")
+  lineage         Lineage  @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId])
+  @@map("branches")
+}
+
 // Mirror của Rails Person model
 model Person {
-  id               Int            @id @default(autoincrement())
-  lineageId        Int            @map("lineage_id")
-  ho               String?
-  tenDem           String?        @map("ten_dem")
-  ten              String
-  tenThuongGoi     String?        @map("ten_thuong_goi")
-  tenHuy           String?        @map("ten_huy")
-  tenThuy          String?        @map("ten_thuy")
-  tenHieu          String?        @map("ten_hieu")
-  hanNomName       String?        @map("han_nom_name")
-  gender           String?        // "male" | "female" | "unknown" | "other"
-  isAlive          Boolean        @default(true) @map("is_alive")
-  generationNumber Int?           @map("generation_number")
-  branchId         Int?           @map("branch_id")
-  biography        String?
-  avatar           String?
-  birthDateJson    String?        @map("birth_date_json")    // JSON string of FlexibleDate
-  deathDateJson    String?        @map("death_date_json")    // JSON string of FlexibleDate
-  birthPlace       String?        @map("birth_place")
-  deathPlace       String?        @map("death_place")
-  burialPlace      String?        @map("burial_place")
-  burialLatitude   Float?         @map("burial_latitude")
-  burialLongitude  Float?         @map("burial_longitude")
-  coverPhoto       String?        @map("cover_photo")
-  privacyLevel     Int?           @map("privacy_level")
-  birthOrder       Int            @default(0) @map("birth_order")
-  notes            String?
-  phone            String?
-  email            String?
-  address          String?
-  createdAt        DateTime       @default(now()) @map("created_at")
-  updatedAt        DateTime       @updatedAt      @map("updated_at")
-  lineage          Lineage        @relation(fields: [lineageId], references: [id], onDelete: Cascade)
-  relationsFrom    Relationship[] @relation("PersonFrom")
-  relationsTo      Relationship[] @relation("PersonTo")
+  id                Int                @id @default(autoincrement())
+  lineageId         Int                @map("lineage_id")
+  ho                String?
+  tenDem            String?            @map("ten_dem")
+  ten               String
+  tenThuongGoi      String?            @map("ten_thuong_goi")
+  tenHuy            String?            @map("ten_huy")
+  tenThuy           String?            @map("ten_thuy")
+  tenHieu           String?            @map("ten_hieu")
+  hanNomName        String?            @map("han_nom_name")
+  gender            String?            // "male" | "female" | "unknown" | "other"
+  isAlive           Boolean            @default(true) @map("is_alive")
+  generationNumber  Int?               @map("generation_number")
+  branchId          Int?               @map("branch_id")
+  biography         String?
+  avatar            String?
+  birthDateJson     String?            @map("birth_date_json")    // JSON string of FlexibleDate
+  deathDateJson     String?            @map("death_date_json")    // JSON string of FlexibleDate
+  birthPlace        String?            @map("birth_place")
+  deathPlace        String?            @map("death_place")
+  burialPlace       String?            @map("burial_place")
+  burialLatitude    Float?             @map("burial_latitude")
+  burialLongitude   Float?             @map("burial_longitude")
+  coverPhoto        String?            @map("cover_photo")
+  privacyLevel      Int?               @default(1) @map("privacy_level")
+  birthOrder        Int                @default(0) @map("birth_order")
+  notes             String?
+  phone             String?
+  email             String?
+  address           String?
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt      @map("updated_at")
+  lineage           Lineage            @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+  relationsFrom     Relationship[]     @relation("PersonFrom")
+  relationsTo       Relationship[]     @relation("PersonTo")
+  eventParticipants EventParticipant[]
+  comments          PersonComment[]
 
+  @@index([lineageId])
+  @@index([branchId])
   @@map("persons")
 }
 
@@ -74,27 +105,152 @@ model Relationship {
   from    Person @relation("PersonFrom", fields: [fromId], references: [id], onDelete: Cascade)
   to      Person @relation("PersonTo",   fields: [toId],   references: [id], onDelete: Cascade)
 
+  @@index([fromId])
+  @@index([toId])
   @@map("relationships")
 }
 
 // Mirror của Rails Event model
 model Event {
-  id                 Int      @id @default(autoincrement())
-  lineageId          Int      @map("lineage_id")
+  id                 Int                @id @default(autoincrement())
+  lineageId          Int                @map("lineage_id")
   title              String?
-  eventType          String   @map("event_type")       // EventType string value
-  eventSubtype       String?  @map("event_subtype")
+  eventType          String             @map("event_type")       // EventType string value
+  eventSubtype       String?            @map("event_subtype")
   description        String?
   notes              String?
   location           String?
-  isRecurring        Boolean  @default(false) @map("is_recurring")
-  recurrenceType     String?  @map("recurrence_type")
-  reminderEnabled    Boolean  @default(false) @map("reminder_enabled")
-  reminderDaysBefore Int?     @map("reminder_days_before")
-  privacyLevel       Int?     @map("privacy_level")
-  createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt      @map("updated_at")
-  lineage            Lineage  @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+  isRecurring        Boolean            @default(false) @map("is_recurring")
+  recurrenceType     String?            @map("recurrence_type")
+  reminderEnabled    Boolean            @default(false) @map("reminder_enabled")
+  reminderDaysBefore Int?               @map("reminder_days_before")
+  privacyLevel       Int?               @map("privacy_level")
+  flexibleDatesJson  String?            @map("flexible_dates_json")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt      @map("updated_at")
+  lineage            Lineage            @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+  participants       EventParticipant[]
 
+  @@index([lineageId])
   @@map("events")
+}
+
+// Join table sự kiện ↔ thành viên tham gia
+model EventParticipant {
+  id       Int     @id @default(autoincrement())
+  eventId  Int     @map("event_id")
+  personId Int     @map("person_id")
+  role     String?
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  person   Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, personId])
+  @@index([eventId])
+  @@index([personId])
+  @@map("event_participants")
+}
+
+// Tư liệu ảnh & ghi âm ký ức dòng họ
+model GenealogyMedia {
+  id               Int      @id @default(autoincrement())
+  lineageId        Int      @map("lineage_id")
+  mediableType     String   @map("mediable_type") // "Lineage" | "Person" | "Event"
+  mediableId       Int      @map("mediable_id")
+  mediaType        String   @map("media_type")    // "image" | "audio"
+  title            String?
+  description      String?
+  filePath         String   @map("file_path")
+  originalFilename String?  @map("original_filename")
+  mimeType         String   @map("mime_type")
+  fileSizeBytes    Int      @default(0) @map("file_size_bytes")
+  durationSeconds  Float?   @map("duration_seconds")
+  privacyLevel     String   @default("lineage_default") @map("privacy_level")
+  speakerName      String?  @map("speaker_name")
+  recordedAt       String?  @map("recorded_at")
+  transcript       String?
+  metadata         String   @default("{}")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt      @map("updated_at")
+  lineage          Lineage  @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId, mediaType])
+  @@index([mediableType, mediableId])
+  @@map("genealogy_media")
+}
+
+// Sổ quỹ họ (thu/chi công đức, khuyến học, từ đường, giỗ chạp)
+model LineageFundEntry {
+  id              Int      @id @default(autoincrement())
+  lineageId       Int      @map("lineage_id")
+  entryType       String   @map("entry_type") // "income" | "expense"
+  category        String   @default("cong_duc") // "cong_duc" | "khuyen_hoc" | "tu_duong" | "gio_chap" | "khac"
+  amount          Int
+  entryDate       String   @map("entry_date")
+  contributorName String?  @map("contributor_name")
+  description     String?
+  receiptRef      String?  @map("receipt_ref")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt      @map("updated_at")
+  lineage         Lineage  @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId])
+  @@map("lineage_fund_entries")
+}
+
+// Bảng tin dòng họ
+model LineageAnnouncement {
+  id          Int      @id @default(autoincrement())
+  lineageId   Int      @map("lineage_id")
+  title       String
+  content     String
+  category    String   @default("thong_bao") // "hop_ho" | "tin_vui" | "cao_pho" | "thong_bao"
+  isPinned    Boolean  @default(false) @map("is_pinned")
+  authorName  String?  @map("author_name")
+  publishedAt DateTime @default(now()) @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt      @map("updated_at")
+  lineage     Lineage  @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId])
+  @@map("lineage_announcements")
+}
+
+// Bình luận & góp ý chỉnh sửa trên hồ sơ thành viên
+model PersonComment {
+  id         Int       @id @default(autoincrement())
+  lineageId  Int       @map("lineage_id")
+  personId   Int       @map("person_id")
+  parentId   Int?      @map("parent_id")
+  category   String    @default("discussion") // "discussion" | "correction"
+  authorName String?   @map("author_name")
+  content    String
+  isResolved Boolean   @default(false) @map("is_resolved")
+  resolvedAt DateTime? @map("resolved_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt      @map("updated_at")
+  lineage    Lineage   @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+  person     Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId])
+  @@index([personId])
+  @@map("person_comments")
+}
+
+// Nhật ký chỉnh sửa & snapshot hỗ trợ khôi phục 1-click
+model LineageAuditLog {
+  id             Int       @id @default(autoincrement())
+  lineageId      Int       @map("lineage_id")
+  entityType     String    @map("entity_type") // "Person" | "Relationship" | "Lineage" | "Event"
+  entityId       Int       @map("entity_id")
+  action         String    // "create" | "update" | "delete" | "rollback"
+  actorName      String?   @map("actor_name")
+  beforeSnapshot String?   @map("before_snapshot")
+  afterSnapshot  String?   @map("after_snapshot")
+  summary        String?
+  rolledBackAt   DateTime? @map("rolled_back_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  lineage        Lineage   @relation(fields: [lineageId], references: [id], onDelete: Cascade)
+
+  @@index([lineageId])
+  @@map("lineage_audit_logs")
 }

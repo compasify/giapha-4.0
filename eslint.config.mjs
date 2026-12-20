@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "src-tauri/standalone/**",
+    "src-tauri/target/**",
   ]),
 ]);
 
