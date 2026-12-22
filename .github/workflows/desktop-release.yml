@@ -100,18 +100,21 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'Gia Phả 365 ${{ github.ref_name }}'
           releaseBody: |
-            ## Gia Phả Online ${{ github.ref_name }}
+            ## Gia Phả 365 ${{ github.ref_name }}
+
+            Ứng dụng quản lý gia phả **100% miễn phí & mã nguồn mở**, chạy **offline/local** bằng backend Node.js + SQLite tích hợp sẵn (không cần cài thêm server ngoài).
+
+            Xem đầy đủ danh sách thay đổi tại [CHANGELOG.md](https://github.com/compasify/giapha-4.0/blob/${{ github.ref_name }}/CHANGELOG.md).
 
             ### Tải về
             | Platform | File |
             |----------|------|
             | macOS (Apple Silicon) | `.dmg` aarch64 |
-
-            | Linux | `.AppImage` / `.deb` |
+            | Linux | `.deb` / `.rpm` |
             | Windows | `.msi` / `.exe` |
 
             ### Lưu ý
-            - **macOS**: Chạy `xattr -dr com.apple.quarantine` nếu bị chặn lần đầu
+            - **macOS**: Chạy `xattr -dr com.apple.quarantine "/Applications/Gia Pha 365.app"` nếu bị chặn lần đầu
             - **Windows**: SmartScreen có thể cảnh báo — chọn "Run anyway"
           releaseDraft: true
           prerelease: false
