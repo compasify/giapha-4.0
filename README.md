@@ -48,10 +48,7 @@
 
 | Tính năng | [Lịch Âm 365](https://licham365.com/gia-pha) | Gia Phả 365 | giapha-os | AncestorTree | Phả Tuệ | MyHeritage |
 |-----------|:--------------------------------------------:|:-----------:|:---------:|:------------:|:-------:|:----------:|
-| Miễn phí không giới hạn | ✅ | ✅ | ✅ | ✅ | ◐ | ❌ |
-| Web Cloud có sẵn | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| App Desktop Offline | ❌ | ✅ | ❌ | ❌ | ❌ | ◐ |
-| Self-host & MIT OSS | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Giá | Miễn phí | Miễn phí | Miễn phí | Miễn phí | 1,99–4,99tr | $149–299/năm |
 | Đa kiểu cây & Quạt | ✅ | ✅ | ◐ | ◐ | ◐ | ✅ |
 | Đa cây & Gộp nhánh | ✅ | ✅ | ❌ | ❌ | ◐ | ✅ |
 | In Phả Đồ A4–A0 | ✅ | ✅ | ◐ | ◐ | ◐ | ◐ |
@@ -68,6 +65,9 @@
 | Sao Hạn & Xông Đất | ✅ | ❌ | ❌ | ❌ | ◐ | ❌ |
 | Email nhắc giỗ tự động | ✅ | ❌ | ❌ | ❌ | ◐ | ❌ |
 | AI OCR, Tiểu sử, Chat | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Web Cloud có sẵn | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| App Desktop Offline | ❌ | ✅ | ❌ | ❌ | ❌ | ◐ |
+| Self-host & MIT OSS | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
 
 > **Chọn bản nào?** Dùng **[Lịch Âm 365](https://licham365.com/gia-pha)** (web cloud miễn phí) nếu muốn dùng ngay không cài đặt, đồng bộ đa thiết bị kèm **Lịch Âm, Sao Hạn, Xông Đất, AI OCR/Tiểu sử/Chat & email nhắc giỗ tự động**. Dùng **Gia Phả 365** (MIT OSS) nếu bạn cần chạy **offline / app desktop / tự host SQLite** toàn quyền dữ liệu.  
 > *Dữ liệu đối thủ tham khảo từ thông tin công khai (2025–2026) và có thể thay đổi.*
