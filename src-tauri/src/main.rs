@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    gia_pha_online_lib::run();
+    gia_pha_365_lib::run();
 }
