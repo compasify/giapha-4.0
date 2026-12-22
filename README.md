@@ -1,4 +1,10 @@
 <p align="center">
+  <img src="public/logo.svg" alt="Gia Phả 365" width="96" height="96">
+</p>
+
+<h1 align="center">Gia Phả 365</h1>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript">
@@ -7,20 +13,20 @@
   <img src="https://img.shields.io/badge/100%25_Mi%E1%BB%85n_Ph%C3%AD-MIT_OSS-22C55E?style=for-the-badge" alt="100% Free & Open Source">
 </p>
 
-<h1 align="center">🌳 Gia Phả 365</h1>
-
 <p align="center">
   <strong>Ứng dụng quản lý gia phả 100% miễn phí &amp; mã nguồn mở dành cho các gia đình Việt Nam</strong><br>
   Xây dựng, bảo tồn, in ấn và chia sẻ gia phả dòng họ với đầy đủ văn hóa Việt Nam, lịch Âm GMT+7 thuần offline và hỗ trợ chạy web hoặc desktop
 </p>
 
 <p align="center">
-  🌐 Sử dụng Online tại <a href="https://giapha.licham365.com">https://giapha.licham365.com</a> — một sản phẩm của <strong>Lịch Âm 365</strong><br>
+  🌐 Sử dụng Online tại <a href="https://licham365.com/gia-pha">https://licham365.com/gia-pha</a> — một sản phẩm của <strong>Lịch Âm 365</strong><br>
   📥 Tải bản Desktop (Windows / macOS / Linux) tại <a href="https://github.com/compasify/giapha-4.0/releases">GitHub Releases</a>
 </p>
 
 <p align="center">
+  <a href="#so-sánh-tính-năng">So sánh</a> •
   <a href="#tính-năng">Tính năng</a> •
+  <a href="CHANGELOG.md">Changelog</a> •
   <a href="#cài-đặt">Cài đặt</a> •
   <a href="#chạy-bằng-docker-compose">Docker</a> •
   <a href="#app-desktop-windows--macos--linux">Desktop App</a> •
@@ -31,6 +37,40 @@
 ---
 
 > 💚 **Cam kết 100% Miễn Phí & Mã Nguồn Mở:** Toàn bộ tính năng của Gia Phả 365 — từ không giới hạn số dòng họ, số thành viên, chế độ xem cây, in tranh phả đồ, xuất sách gia phả, đến ký ức âm thanh và lưu trữ dữ liệu — đều **miễn phí hoàn toàn**, không chia gói trả phí, không giới hạn, không gắn watermark.
+
+> 🆕 **Mới trong `v0.2.0` (so với `v0.1.2`):** Bổ sung **10 nhóm tính năng lớn** (**8 màn hình mới**, **7 bảng SQLite mới**, **123 bài test pass**) — gồm **8 chế độ cây & Fan Chart 5 đời**, **6 nền di sản**, **In Tranh Phả Đồ A4–A0 & Sách Gia Phả A4/A5**, **Lịch Âm GMT+7 thuần offline**, **Lịch Giỗ `.ics` + Cầu Đương 5 năm + Thiệp Giỗ Zalo**, **Ký Ức Âm Thanh**, **Quỹ họ & Bảng tin**, **Bản đồ Mộ phần GPS**, **CSV / GEDCOM / JSON**, **Data Health Audit & Audit Log Khôi phục 1-click**. Xem chi tiết tại **[CHANGELOG.md](CHANGELOG.md)**.
+
+---
+
+## ⚖️ So sánh tính năng
+
+✅ Đầy đủ · ◐ Một phần · ❌ Không có
+
+| Tính năng | [Lịch Âm 365](https://licham365.com/gia-pha) | Gia Phả 365 | giapha-os | AncestorTree | Phả Tuệ | MyHeritage |
+|-----------|:--------------------------------------------:|:-----------:|:---------:|:------------:|:-------:|:----------:|
+| Miễn phí không giới hạn | ✅ | ✅ | ✅ | ✅ | ◐ | ❌ |
+| Web Cloud có sẵn | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| App Desktop Offline | ❌ | ✅ | ❌ | ❌ | ❌ | ◐ |
+| Self-host & MIT OSS | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Đa kiểu cây & Quạt | ✅ | ✅ | ◐ | ◐ | ◐ | ✅ |
+| Đa cây & Gộp nhánh | ✅ | ✅ | ❌ | ❌ | ◐ | ✅ |
+| In Phả Đồ A4–A0 | ✅ | ✅ | ◐ | ◐ | ◐ | ◐ |
+| Sách gia phả A4/A5 | ✅ | ✅ | ❌ | ◐ | ✅ | ◐ |
+| Lịch Âm & Giỗ `.ics` | ✅ | ✅ | ◐ | ◐ | ◐ | ❌ |
+| Cầu Đương & Thiệp Giỗ | ✅ | ✅ | ❌ | ◐ | ❌ | ❌ |
+| Xưng hô 3 miền | ✅ | ✅ | ✅ | ◐ | ◐ | ❌ |
+| Ký ức Âm thanh | ✅ | ✅ | ❌ | ❌ | ❌ | ◐ |
+| Quỹ họ & Bảng tin | ✅ | ✅ | ❌ | ◐ | ❌ | ❌ |
+| Bản đồ Mộ phần GPS | ✅ | ✅ | ❌ | ❌ | ◐ | ◐ |
+| CSV / GEDCOM / JSON | ✅ | ✅ | ◐ | ◐ | ◐ | ◐ |
+| Kiểm lỗi dữ liệu | ✅ | ✅ | ❌ | ❌ | ◐ | ✅ |
+| Audit Log & Khôi phục | ✅ | ✅ | ❌ | ❌ | ❌ | ◐ |
+| Sao Hạn & Xông Đất | ✅ | ❌ | ❌ | ❌ | ◐ | ❌ |
+| Email nhắc giỗ tự động | ✅ | ❌ | ❌ | ❌ | ◐ | ❌ |
+| AI OCR, Tiểu sử, Chat | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
+
+> **Chọn bản nào?** Dùng **[Lịch Âm 365](https://licham365.com/gia-pha)** (web cloud miễn phí) nếu muốn dùng ngay không cài đặt, đồng bộ đa thiết bị kèm **Lịch Âm, Sao Hạn, Xông Đất, AI OCR/Tiểu sử/Chat & email nhắc giỗ tự động**. Dùng **Gia Phả 365** (MIT OSS) nếu bạn cần chạy **offline / app desktop / tự host SQLite** toàn quyền dữ liệu.  
+> *Dữ liệu đối thủ tham khảo từ thông tin công khai (2025–2026) và có thể thay đổi.*
 
 ---
 
