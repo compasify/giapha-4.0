@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Control, useController } from 'react-hook-form';
+import { Control, FieldPath, FieldValues, useController } from 'react-hook-form';
 import { ArrowLeftRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,11 +14,10 @@ import {
   solarToLunar,
 } from '@/lib/lunar/lunar-converter';
 
-interface FlexibleDatePickerProps {
+interface FlexibleDatePickerProps<TFieldValues extends FieldValues = FieldValues> {
   label: string;
-  fieldName: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  control: Control<any>;
+  fieldName: FieldPath<TFieldValues>;
+  control: Control<TFieldValues>;
 }
 
 const DATE_QUALIFIERS = [
@@ -28,9 +27,13 @@ const DATE_QUALIFIERS = [
   { value: 'after', label: 'Sau' },
 ];
 
-export function FlexibleDatePicker({ label, fieldName, control }: FlexibleDatePickerProps) {
+export function FlexibleDatePicker<TFieldValues extends FieldValues = FieldValues>({
+  label,
+  fieldName,
+  control,
+}: FlexibleDatePickerProps<TFieldValues>) {
   const { field } = useController({ name: fieldName, control });
-  const value: FlexibleDateInput = field.value || {
+  const value: FlexibleDateInput = (field.value as FlexibleDateInput | undefined) || {
     year: '',
     month: '',
     day: '',
